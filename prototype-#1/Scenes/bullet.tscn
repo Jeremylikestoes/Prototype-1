@@ -8,7 +8,6 @@ length = 15.0
 
 [node name="Bullet" type="Area2D" unique_id=888757183]
 script = ExtResource("1_v7oki")
-bullet_speed = 300.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1435975468]
 texture = ExtResource("2_v8qja")

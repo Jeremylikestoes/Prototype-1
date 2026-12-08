@@ -1,8 +1,12 @@
 extends Area2D
 class_name Bullet
 
-@export var bullet_speed: float = 200.0
+var bullet_speed: float = 200.0
+var bullet_damage: float
 var direction: Vector2
+
+func _process(_delta: float) -> void:
+	pass
 
 func _physics_process(delta: float) -> void:
 	global_position += (direction * bullet_speed * delta)

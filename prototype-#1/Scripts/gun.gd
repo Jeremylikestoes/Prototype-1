@@ -1,15 +1,22 @@
+class_name Gun
 extends Node2D
+
+@export var focus_component: FocusComponent
 
 @export var gun_pivot: Marker2D
 @export var gun: Node2D
 @export var muzzle: Marker2D
 
 var bullet_speed: float = 200.0
+var base_damage: float = 1.0
+var damage: float
 var can_shoot: bool = true
 var shoot_timer: float = 0.0
 
 func _process(delta: float) -> void:
 	_update_gun_rotation(delta)
+	
+	damage = base_damage * focus_component._get_focus_multiplier()
 
 func _physics_process(delta: float) -> void:
 	var mouse_position := get_global_mouse_position()
@@ -47,3 +54,5 @@ func shoot(direction: Vector2) -> void:
 		new_bullet.global_position = muzzle.global_position
 		new_bullet.global_rotation = muzzle.global_rotation
 		new_bullet.direction = direction
+		new_bullet.bullet_damage = damage
+		

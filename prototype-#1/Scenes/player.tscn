@@ -98,6 +98,9 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_onrkg"]
 size = Vector2(12, 16)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
+size = Vector2(12, 16)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3gngh"]
 size = Vector2(12, 16)
 
@@ -122,6 +125,13 @@ animation = &"move"
 position = Vector2(0, 1.9999998)
 shape = SubResource("RectangleShape2D_onrkg")
 
+[node name="HurtBox" type="Area2D" parent="." unique_id=1514583953]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1976416291]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_g4v7s")
+debug_color = Color(0.7972982, 0.17966089, 0.23815551, 0.41960785)
+
 [node name="DodgeCast" type="ShapeCast2D" parent="." unique_id=215492987]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_3gngh")
@@ -136,11 +146,13 @@ position_smoothing_speed = 10.0
 [node name="GunPivot" type="Marker2D" parent="." unique_id=1519147454]
 position = Vector2(0, 2)
 
-[node name="Gun" parent="GunPivot" unique_id=2103357176 node_paths=PackedStringArray("gun_pivot") instance=ExtResource("4_3smsa")]
+[node name="Gun" parent="GunPivot" unique_id=2103357176 node_paths=PackedStringArray("focus_component", "gun_pivot") instance=ExtResource("4_3smsa")]
 position = Vector2(9, 0)
+focus_component = NodePath("../../Components/FocusComponent")
 gun_pivot = NodePath("..")
 
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=62192014]
+visible = false
 offset_right = 4.0
 offset_bottom = 27.0
 
@@ -206,5 +218,6 @@ health_bar = NodePath("../../HealthBar")
 script = ExtResource("10_tx1dd")
 focus_bar = NodePath("../../FocusBar")
 
+[connection signal="body_entered" from="HurtBox" to="Components/HealthComponent" method="_on_hurt_box_body_entered"]
 [connection signal="timeout" from="DodgeTimer" to="Components/StateMachine" method="_on_dodge_timer_timeout"]
 [connection signal="timeout" from="BetweenDodgeTimer" to="Components/StateMachine/DodgeState" method="_on_between_dodge_timer_timeout"]
