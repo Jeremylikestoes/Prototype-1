@@ -1,9 +1,11 @@
 class_name DodgeState
 extends PlayerMovement
 
-@export var dodge_cast: ShapeCast2D
+@export var dodge_cast: ShapeCast2D 
 @export var dodge_timer: Timer
 @export var between_dodge_timer: Timer
+
+@export var health_component: HealthComponent
 
 var dodge_direction: Vector2
 var max_dodge_distance: float = 60.0
@@ -31,11 +33,24 @@ func _handle_enter_dodge(direction: Vector2) -> void:
 	)
 			
 	dodge_timer.start()
+	
+	health_component._set_invulnerable(true)
+	
+func _handle_exit_dodge() -> void:
+	dodge_timer.stop()
+	
+	between_dodge_timer.start()
+	can_dodge = false
+	
+	health_component._set_invulnerable(false)
 
+func _on_between_dodge_timer_timeout() -> void:
+	can_dodge = true
+	
 func _update_dodge_direction(direction: Vector2) -> void:
 	# Direction if it's mouse or movement
 	if direction:
-		dodge_direction = direction
+		dodge_direction = direction                             
 	else:
 		dodge_direction = (player.get_global_mouse_position() - player.global_position).normalized()
 	
@@ -47,12 +62,3 @@ func _update_dodge_direction(direction: Vector2) -> void:
 				
 	dodge_cast.force_shapecast_update()
 	dodge_distance = dodge_cast.get_closest_collision_safe_fraction() * max_dodge_distance
-	
-func _handle_exit_dodge() -> void:
-	dodge_timer.stop()
-	
-	between_dodge_timer.start()
-	can_dodge = false
-
-func _on_between_dodge_timer_timeout() -> void:
-	can_dodge = true

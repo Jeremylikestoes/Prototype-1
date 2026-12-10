@@ -1,7 +1,6 @@
 class_name Enemy
 extends CharacterBody2D
 
-
 @onready var player: CharacterBody2D = get_parent().get_node("Player")
 @onready var sprite: Sprite2D = $Sprite2D
 

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dcvb7vw0cqdvq" path="res://Sprites/Purple Dog Sprite Sheet.png" id="2_fkybt"]
 [ext_resource type="Texture2D" uid="uid://dnron7jqq5y7j" path="res://Sprites/Purple dog run sprite sheet.png" id="3_x3wgy"]
 [ext_resource type="PackedScene" uid="uid://cglof3762id0s" path="res://Scenes/gun.tscn" id="4_3smsa"]
+[ext_resource type="Script" uid="uid://ch4wvpjy5yowl" path="res://Scenes/hurt_box.gd" id="4_pu2lt"]
 [ext_resource type="Script" uid="uid://hq1oqb58hqfq" path="res://Scenes/state_machine.gd" id="5_3smsa"]
 [ext_resource type="Script" uid="uid://cf1xrprqn2ulw" path="res://Scenes/move_state.gd" id="6_8erm5"]
 [ext_resource type="Script" uid="uid://dbpdy80ruglaq" path="res://Scenes/idle_state.gd" id="7_8erm5"]
@@ -113,6 +114,7 @@ corner_radius_bottom_left = 6
 corner_detail = 6
 
 [node name="Player" type="CharacterBody2D" unique_id=1648775095 node_paths=PackedStringArray("state_machine", "animated_sprite")]
+collision_mask = 2
 script = ExtResource("1_vgqql")
 state_machine = NodePath("Components/StateMachine")
 animated_sprite = NodePath("AnimatedSprite2D")
@@ -125,12 +127,20 @@ animation = &"move"
 position = Vector2(0, 1.9999998)
 shape = SubResource("RectangleShape2D_onrkg")
 
-[node name="HurtBox" type="Area2D" parent="." unique_id=1514583953]
+[node name="HurtBox" type="Area2D" parent="." unique_id=1514583953 node_paths=PackedStringArray("health_component")]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("4_pu2lt")
+health_component = NodePath("../Components/HealthComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1976416291]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_g4v7s")
 debug_color = Color(0.7972982, 0.17966089, 0.23815551, 0.41960785)
+
+[node name="DamageTimer" type="Timer" parent="HurtBox" unique_id=3066266]
+wait_time = 0.75
+one_shot = true
 
 [node name="DodgeCast" type="ShapeCast2D" parent="." unique_id=215492987]
 position = Vector2(0, 2)
@@ -165,12 +175,6 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_x3wgy")
 fill_mode = 3
 show_percentage = false
 
-[node name="DodgeTimer" type="Timer" parent="." unique_id=1681430734]
-one_shot = true
-
-[node name="BetweenDodgeTimer" type="Timer" parent="." unique_id=949295884]
-one_shot = true
-
 [node name="Components" type="Node" parent="." unique_id=690778740]
 
 [node name="StateMachine" type="Node" parent="Components" unique_id=1314379647 node_paths=PackedStringArray("player", "player_movement", "idle_state", "move_state", "dodge_state", "between_dodge_timer", "focus_component", "animated_sprite")]
@@ -180,7 +184,7 @@ player_movement = NodePath("PlayerMovement")
 idle_state = NodePath("IdleState")
 move_state = NodePath("MoveState")
 dodge_state = NodePath("DodgeState")
-between_dodge_timer = NodePath("../../BetweenDodgeTimer")
+between_dodge_timer = NodePath("DodgeState/BetweenDodgeTimer")
 focus_component = NodePath("../FocusComponent")
 animated_sprite = NodePath("../../AnimatedSprite2D")
 
@@ -202,13 +206,20 @@ player = NodePath("../../..")
 dodge_state = NodePath("../DodgeState")
 focus_component = NodePath("../../FocusComponent")
 
-[node name="DodgeState" type="Node" parent="Components/StateMachine" unique_id=1929656412 node_paths=PackedStringArray("dodge_cast", "dodge_timer", "between_dodge_timer", "player", "dodge_state")]
+[node name="DodgeState" type="Node" parent="Components/StateMachine" unique_id=1929656412 node_paths=PackedStringArray("dodge_cast", "dodge_timer", "between_dodge_timer", "health_component", "player", "dodge_state")]
 script = ExtResource("9_f1ek2")
 dodge_cast = NodePath("../../../DodgeCast")
-dodge_timer = NodePath("../../../DodgeTimer")
-between_dodge_timer = NodePath("../../../BetweenDodgeTimer")
+dodge_timer = NodePath("DodgeTimer")
+between_dodge_timer = NodePath("BetweenDodgeTimer")
+health_component = NodePath("../../HealthComponent")
 player = NodePath("../../..")
 dodge_state = NodePath(".")
+
+[node name="BetweenDodgeTimer" type="Timer" parent="Components/StateMachine/DodgeState" unique_id=949295884]
+one_shot = true
+
+[node name="DodgeTimer" type="Timer" parent="Components/StateMachine/DodgeState" unique_id=1681430734]
+one_shot = true
 
 [node name="HealthComponent" type="Node" parent="Components" unique_id=1570483965 node_paths=PackedStringArray("health_bar")]
 script = ExtResource("10_gymyn")
@@ -218,6 +229,9 @@ health_bar = NodePath("../../HealthBar")
 script = ExtResource("10_tx1dd")
 focus_bar = NodePath("../../FocusBar")
 
-[connection signal="body_entered" from="HurtBox" to="Components/HealthComponent" method="_on_hurt_box_body_entered"]
-[connection signal="timeout" from="DodgeTimer" to="Components/StateMachine" method="_on_dodge_timer_timeout"]
-[connection signal="timeout" from="BetweenDodgeTimer" to="Components/StateMachine/DodgeState" method="_on_between_dodge_timer_timeout"]
+[connection signal="area_entered" from="HurtBox" to="HurtBox" method="_on_area_entered"]
+[connection signal="area_exited" from="HurtBox" to="HurtBox" method="_on_area_exited"]
+[connection signal="timeout" from="HurtBox/DamageTimer" to="HurtBox" method="_on_damage_timer_timeout"]
+[connection signal="timeout" from="HurtBox/DamageTimer" to="Components/HealthComponent" method="_on_damage_timer_timeout"]
+[connection signal="timeout" from="Components/StateMachine/DodgeState/BetweenDodgeTimer" to="Components/StateMachine/DodgeState" method="_on_between_dodge_timer_timeout"]
+[connection signal="timeout" from="Components/StateMachine/DodgeState/DodgeTimer" to="Components/StateMachine" method="_on_dodge_timer_timeout"]

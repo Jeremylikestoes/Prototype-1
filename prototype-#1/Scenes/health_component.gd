@@ -5,18 +5,26 @@ extends Node
 
 var maximum_health: float = 12.0
 var health: float = 12.0
+var is_invulnerable: bool = false
 
 func _ready() -> void:
-	health_bar.max_value = maximum_health
-	health_bar.value = health
-	
-func _process(_delta: float) -> void:
-	pass
-	
-func _take_damage(body) -> void:
-	health -= body.damage
-	print("Player took damage! Health: ", health)
+	if health_bar:
+		health_bar.max_value = maximum_health
+		health_bar.value = health
 
-func _on_hurt_box_body_entered(body: Node2D) -> void:
-	if body is Enemy:
-		_take_damage(body)
+func _take_damage(amount: float) -> void:
+	if health <= 0 or is_invulnerable:
+		return
+
+	health = maxf(health - amount, 0.0)
+
+	print("Player health: ", health)
+
+	if health_bar:
+		health_bar.value = health
+
+	if health <= 0:
+		print("Player died!")
+		
+func _set_invulnerable(value: bool) -> void:
+	is_invulnerable = value

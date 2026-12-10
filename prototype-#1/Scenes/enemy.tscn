@@ -2,10 +2,13 @@
 
 [ext_resource type="Script" uid="uid://dk8vdmwajdxia" path="res://Scripts/enemy.gd" id="1_4gyqm"]
 [ext_resource type="Texture2D" uid="uid://bo72mfpn2deq4" path="res://Sprites/Enemy Placeholder Sprite.png" id="2_qi2p4"]
+[ext_resource type="Script" uid="uid://muy74gj0j2wl" path="res://Scenes/damage_area.gd" id="3_afpow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_07orm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gc083"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_07orm"]
 radius = 50.0
@@ -14,6 +17,7 @@ radius = 50.0
 radius = 70.0
 
 [node name="Enemy" type="CharacterBody2D" unique_id=1703504748]
+collision_layer = 2
 script = ExtResource("1_4gyqm")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1924230319]
@@ -23,10 +27,18 @@ disabled = true
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2073764493]
 texture = ExtResource("2_qi2p4")
 
-[node name="Area2D" type="Area2D" parent="." unique_id=871218179]
+[node name="HitBox" type="Area2D" parent="." unique_id=871218179]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1185714134]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox" unique_id=1185714134]
 shape = SubResource("RectangleShape2D_gc083")
+
+[node name="DamageArea" type="Area2D" parent="." unique_id=18254528]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("3_afpow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=427351645]
+shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="enter_area" type="Area2D" parent="." unique_id=1704804992]
 
@@ -38,6 +50,7 @@ shape = SubResource("CircleShape2D_07orm")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="exit_area" unique_id=822591037]
 shape = SubResource("CircleShape2D_gc083")
 
-[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_entered" from="HitBox" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_entered" from="HitBox" to="HitBox" method="_on_area_entered"]
 [connection signal="body_entered" from="enter_area" to="." method="_on_enter_area_body_entered"]
 [connection signal="body_exited" from="exit_area" to="." method="_on_exit_area_body_exited"]
