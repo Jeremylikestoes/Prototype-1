@@ -113,10 +113,12 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 6
 
-[node name="Player" type="CharacterBody2D" unique_id=1648775095 node_paths=PackedStringArray("state_machine", "animated_sprite")]
+[node name="Player" type="CharacterBody2D" unique_id=1648775095 node_paths=PackedStringArray("state_machine", "health_component", "gun", "animated_sprite")]
 collision_mask = 2
 script = ExtResource("1_vgqql")
 state_machine = NodePath("Components/StateMachine")
+health_component = NodePath("Components/HealthComponent")
+gun = NodePath("GunPivot/Gun")
 animated_sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=50827932]
